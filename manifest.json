@@ -1,0 +1,17 @@
+{
+  "name": "Guard Test Coach: Ontario Security Guard Practice",
+  "short_name": "Guard Test Coach",
+  "description": "Practice questions and timed mock exams for the Ontario security guard licence test. Not affiliated with the Government of Ontario.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2f5fd0",
+  "categories": ["education"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

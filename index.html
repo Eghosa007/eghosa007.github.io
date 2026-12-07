@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guard Test Coach</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f5fd0">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: calm, clear, confident
+   IDEA a guard's duty notebook: ruled paper, red margin line, pen-blue ink for marks
+   PICTURE the live question card on ruled paper, and a readiness gauge on home
+   COLOUR white paper, ink black, rule blue #2f5fd0, margin red #d23b30, pass green only for correct
+   TYPE Barlow Condensed for headings and numbers, Barlow for text
+   LAYOUT one column app up to 760px; home = gauge band then topic list; quiz = card fills the screen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--paper:light-dark(#fff,#1a1d22);--ink:light-dark(#15171b,#eceef2);--soft:light-dark(#5b616b,#a7adb7);--rule:light-dark(#dbe4f8,#26324a);--blue:light-dark(#2f5fd0,#7ea2ff);--red:light-dark(#d23b30,#ff7a6e);--ok:light-dark(#1d7a3e,#5fd38a);--okbg:light-dark(#e6f5ec,#15301f);--badbg:light-dark(#fdeceb,#3a1a18);--line:light-dark(#e3e6eb,#2b3038)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,44px)}
+h2{font-size:26px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{border-bottom:3px solid var(--ink);padding:14px 0}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:700 22px/1 "Barlow Condensed",sans-serif}
+.brand b{color:var(--red)}
+.paper{background:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px);border-left:3px solid var(--red);padding:20px 18px 20px 22px}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:10px;min-height:44px}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg);border:0;padding:12px 20px;font-weight:600;font-size:17px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.small{padding:8px 14px;font-size:15px;min-height:40px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:20px;align-items:center;margin:22px 0}
+.hero p{color:var(--soft);margin:8px 0 16px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.gauge{position:relative;width:180px;height:180px}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge .num{font-size:52px}
+.gauge small{color:var(--soft);font-size:14px}
+.sec{margin:28px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec span{color:var(--soft);font-size:14px}
+.topics{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.topics li{border-bottom:1px solid var(--line)}
+.topics button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) 110px;gap:12px;align-items:center;text-align:left;background:none;border:0;border-radius:0;padding:12px 4px}
+.topics button:hover{background:var(--rule)}
+.tn{font:700 18px "Barlow Condensed",sans-serif;color:var(--red)}
+.tt{font-weight:600}
+.tt small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.lock{font-size:14px;color:var(--soft);text-align:right}
+.unlock{margin:24px 0;padding:18px;border:2px dashed var(--blue);border-radius:12px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.unlock p{margin:0}
+.note{font-size:13px;color:var(--soft)}
+.qbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 10px;flex-wrap:wrap}
+.prog{flex:1 1 160px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink)}
+.timer{font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+.timer.low{color:var(--red)}
+.qtopic{font-size:14px;color:var(--blue);font-weight:600}
+.qtext{font:600 clamp(21px,3.4vw,26px)/1.3 Barlow,sans-serif;margin:6px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:var(--bg);border:2px solid var(--line);padding:10px 14px;font-size:17px}
+.opt:hover{border-color:var(--ink)}
+.opt .k{font:700 18px "Barlow Condensed",sans-serif;width:30px;height:30px;border-radius:50%;border:2px solid currentColor;display:grid;place-content:center}
+.opt.sel{border-color:var(--blue);background:var(--rule)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--red);background:var(--badbg)}
+.exp{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--rule)}
+.exp b{display:block}
+.nav{display:flex;justify-content:space-between;gap:10px;margin:18px 0 30px;flex-wrap:wrap}
+.flag.on{background:var(--red);color:#fff;border-color:var(--red)}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin:22px 0}
+.score .num{font-size:clamp(64px,14vw,96px)}
+.pass{color:var(--ok)}.fail{color:var(--red)}
+.review{list-style:none;padding:0;margin:0}
+.review li{padding:14px 0;border-bottom:1px solid var(--line)}
+.review .a{color:var(--ok);font-weight:600}
+.review .y{color:var(--red)}
+.empty{padding:24px;text-align:center;color:var(--soft)}
+footer{margin:40px 0 24px;font-size:13px;color:var(--soft)}
+dialog{border:0;border-radius:14px;padding:22px;max-width:420px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.gauge{width:150px;height:150px;margin:0 auto;order:-1}.topics button{grid-template-columns:24px minmax(0,1fr) 70px}.score{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.bar i,.prog i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand">Guard<b>Test</b> Coach</div><button class="btn ghost small" id="homeBtn" hidden>Home</button></div></header>
+<main class="wrap" id="app"><p>Loading questions…</p></main>
+<div class="wrap"><footer>Practice questions written independently from the public Ontario security guard study guide. Not affiliated with, endorsed by, or connected to the Government of Ontario or any test provider. Always check the current official study guide before your test. <a href="privacy.html">Privacy policy</a></footer></div>
+<dialog id="dlg"><h2 id="dT"></h2><p id="dB"></p><div class="acts" id="dA"></div></dialog>
+<script src="questions.js"></script>
+<script src="questions2.js"></script>
+<script src="questions3.js"></script>
+<script src="questions4.js"></script>
+<script>
+{
+const T=window.TOPICS||[],Q=(window.QUESTIONS||[]).map((q,i)=>({id:i,t:q[0],q:q[1],a:q[2],w:q[3],e:q[4]}));
+const FREE=3,MOCK_N=60,MOCK_MIN=75,PASS=.62,PRICE="$7.99";
+const app=document.getElementById('app'),homeBtn=document.getElementById('homeBtn');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={stats:{},wrong:[],unlocked:false,mocks:0,best:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem('gtc')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('gtc',JSON.stringify(S))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const free=t=>S.unlocked||t<FREE;
+let R=null,tick=null;
+
+function topicStats(t){let n=0,c=0;Q.filter(q=>q.t===t).forEach(q=>{const s=S.stats[q.id];if(s){n++;c+=s.last?1:0}});return{n,c,total:Q.filter(q=>q.t===t).length}}
+function readiness(){let seen=0,right=0;Q.forEach(q=>{const s=S.stats[q.id];if(s){seen++;right+=s.last?1:0}});return{seen,pct:seen?Math.round(right/seen*100):0,cover:Math.round(seen/Q.length*100)}}
+
+function ask(title,body,acts){const d=document.getElementById('dlg');document.getElementById('dT').textContent=title;document.getElementById('dB').textContent=body;const A=document.getElementById('dA');A.innerHTML='';acts.forEach(([l,f,g])=>{const b=document.createElement('button');b.className='btn'+(g?' ghost':'');b.textContent=l;b.onclick=()=>{d.close();f&&f()};A.appendChild(b)});d.showModal()}
+// Google Play billing (works inside the Android app; the web preview falls back to a free demo unlock)
+const SKU='full_unlock',ACK_URL='';// ACK_URL: the purchase-check server, set once it is deployed
+let PLAY=null;
+async function initPlay(){if(!('getDigitalGoodsService' in window))return;try{PLAY=await window.getDigitalGoodsService('https://play.google.com/billing');const d=await PLAY.getDetails([SKU]);if(d[0])PRICE_TXT=new Intl.NumberFormat(navigator.language,{style:'currency',currency:d[0].price.currency}).format(d[0].price.value);const owned=await PLAY.listPurchases();if(owned.some(x=>x.itemId===SKU)){S.unlocked=true;save()}if(!R)home()}catch(e){PLAY=null}}
+async function confirmPurchase(token){if(!ACK_URL)return true;try{const r=await fetch(ACK_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sku:SKU,token})});return r.ok}catch(e){return false}}
+async function buy(){
+  if(!PLAY){S.unlocked=true;save();return home()}
+  try{const req=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku:SKU}}],{total:{label:'Total',amount:{currency:'CAD',value:'0'}}});
+    const res=await req.show();const ok=await confirmPurchase(res.details.purchaseToken);await res.complete(ok?'success':'fail');
+    if(ok){S.unlocked=true;save();home()}else ask('Purchase not confirmed','Google Play could not confirm the purchase. If you were charged, close and reopen the app to restore your unlock.',[['OK']])}
+  catch(e){if(e.name!=='AbortError')ask('Something went wrong','The purchase did not go through. Please try again.',[['OK']])}
+}
+let PRICE_TXT=PRICE;
+function paywall(){ask('Unlock the full question bank','Get all '+T.length+' sections, all '+Q.length+' questions, unlimited 60-question mock exams and mistake review for a one-time '+PRICE_TXT+'.'+(PLAY?'':' (Preview: payments only work in the Android app, so this unlocks for free here.)'),[['Unlock '+PRICE_TXT,buy],['Not now',null,1]])}
+
+function home(){
+  clearInterval(tick);R=null;homeBtn.hidden=true;
+  const r=readiness(),C=2*Math.PI*70,off=C*(1-r.pct/100);
+  app.innerHTML=`
+  <section class="hero">
+    <div><h1>Ontario security guard test practice</h1>
+    <p>${Q.length} practice questions across all ${T.length} study guide sections. The real test is 60 questions in 75 minutes, and you need 62% to pass.</p>
+    <div class="acts"><button class="btn" id="mock">Start 60-question mock exam</button><button class="btn ghost" id="rev">Review mistakes (${S.wrong.length})</button></div></div>
+    <div class="gauge" aria-label="Readiness ${r.pct}%"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="80" cy="80" r="70" fill="none" stroke="${r.pct>=62?'var(--ok)':'var(--blue)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
+    <div class="c"><span class="num">${r.pct}%</span><small>${r.seen?'correct · '+r.cover+'% seen':'answer a few to start'}</small></div></div>
+  </section>
+  <div class="sec"><h2>Practise by section</h2><span>${S.best!=null?'Best mock: '+S.best+'%':'No mock taken yet'}</span></div>
+  <ul class="topics">${T.map((name,t)=>{const s=topicStats(t),p=s.n?Math.round(s.c/s.n*100):0;return `<li><button data-t="${t}"><span class="tn">${t+1}</span><span class="tt">${esc(name)}<small>${s.total} questions${s.n?' · '+p+'% right':''}</small></span>${free(t)?`<span class="bar" title="${p}%"><i style="width:${p}%"></i></span>`:'<span class="lock">Locked</span>'}</button></li>`}).join('')}</ul>
+  ${S.unlocked?'':`<div class="unlock"><p><b>Sections 1 to 3 and one mock exam are free.</b><br>Unlock everything for ${PRICE_TXT}, one time.</p><button class="btn" id="buy">Unlock all</button></div>`}`;
+  app.querySelector('#mock').onclick=()=>{if(!S.unlocked&&S.mocks>=1)return paywall();startMock()};
+  app.querySelector('#rev').onclick=()=>{if(!S.wrong.length)return ask('No mistakes yet','Questions you get wrong will collect here so you can retry them.',[['OK']]);if(!S.unlocked)return paywall();startPractice(S.wrong.map(id=>Q[id]),'Your mistakes')};
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;if(!free(t))return paywall();startPractice(Q.filter(q=>q.t===t),T[t])});
+  const by=app.querySelector('#buy');if(by)by.onclick=paywall;
+  scrollTo(0,0);
+}
+
+function prep(list){return list.map(q=>({...q,opts:shuffle([q.a,...q.w])}))}
+function startPractice(list,label){R={mode:'p',label,list:prep(shuffle(list)),i:0,ans:{}};quiz()}
+function startMock(){S.mocks++;save();const pool=S.unlocked?Q:Q;R={mode:'m',label:'Mock exam',list:prep(shuffle(pool).slice(0,MOCK_N)),i:0,ans:{},flag:{},end:Date.now()+MOCK_MIN*60000};tick=setInterval(timer,1000);quiz()}
+function timer(){const el=document.getElementById('tm');if(!R||R.mode!=='m')return;const s=Math.max(0,Math.round((R.end-Date.now())/1000));if(el){el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');el.classList.toggle('low',s<300)}if(!s)finish()}
+
+function record(q,ok){const s=S.stats[q.id]||{n:0};s.n++;s.last=ok;S.stats[q.id]=s;S.wrong=S.wrong.filter(x=>x!==q.id);if(!ok)S.wrong.push(q.id);save()}
+
+function quiz(){
+  homeBtn.hidden=false;
+  const q=R.list[R.i],n=R.list.length,chosen=R.ans[R.i],shown=R.mode==='p'&&chosen!=null,answered=Object.keys(R.ans).length;
+  app.innerHTML=`
+  <div class="qbar"><b>${esc(R.label)}</b><span>${R.i+1} of ${n}</span><div class="prog"><i style="width:${(R.mode==='m'?answered:R.i+(shown?1:0))/n*100}%"></i></div>${R.mode==='m'?'<span class="timer" id="tm"></span>':''}</div>
+  <div class="paper">
+    <div class="qtopic">Section ${q.t+1} · ${esc(T[q.t])}</div>
+    <div class="qtext">${esc(q.q)}</div>
+    <div class="opts">${q.opts.map((o,k)=>{let c='opt';if(shown){if(o===q.a)c+=' right';else if(o===chosen)c+=' wrong'}else if(o===chosen)c+=' sel';return `<button class="${c}" data-k="${k}" ${shown?'disabled':''}><span class="k">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`}).join('')}</div>
+    ${shown?`<div class="exp"><b>${chosen===q.a?'Correct.':'Not quite. Answer: '+esc(q.a)}</b>${esc(q.e)}</div>`:''}
+  </div>
+  <div class="nav">${R.mode==='m'?`<button class="btn ghost" id="prev" ${R.i?'':'disabled'}>Back</button><button class="btn ghost flag ${R.flag[R.i]?'on':''}" id="flag">${R.flag[R.i]?'Flagged':'Flag'}</button>${R.i<n-1?'<button class="btn" id="next">Next</button>':''}<button class="btn ${R.i<n-1?'ghost':''}" id="done">Finish exam</button>`:`<button class="btn ghost" id="quit">End practice</button>${shown?`<button class="btn" id="next">${R.i<n-1?'Next question':'See results'}</button>`:''}`}</div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=q.opts[+b.dataset.k];R.ans[R.i]=o;if(R.mode==='p')record(q,o===q.a);quiz()});
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on('prev',()=>{R.i--;quiz()});
+  on('next',()=>{if(R.i<n-1){R.i++;quiz()}else finish()});
+  on('flag',()=>{R.flag[R.i]=!R.flag[R.i];quiz()});
+  on('quit',()=>Object.keys(R.ans).length?finish():home());
+  on('done',()=>{const left=n-answered;if(left)ask('Finish the exam?',left+' question'+(left>1?'s are':' is')+' still unanswered. They will count as wrong.',[['Finish now',finish],['Keep going',null,1]]);else finish()});
+  timer();
+}
+
+function finish(){
+  clearInterval(tick);homeBtn.hidden=false;
+  const done=R.list.map((q,i)=>({q,y:R.ans[i]})).filter(x=>R.mode==='m'||x.y!=null);
+  if(R.mode==='m')done.forEach(x=>record(x.q,x.y===x.q.a));
+  const right=done.filter(x=>x.y===x.q.a).length,tot=done.length||1,pct=Math.round(right/tot*100),ok=pct>=PASS*100;
+  if(R.mode==='m'){S.best=Math.max(S.best||0,pct);save()}
+  const per=T.map((name,t)=>{const d=done.filter(x=>x.q.t===t);return{name,n:d.length,c:d.filter(x=>x.y===x.q.a).length}}).filter(x=>x.n);
+  const miss=done.filter(x=>x.y!==x.q.a);
+  app.innerHTML=`
+  <section class="score"><div class="num ${ok?'pass':'fail'}">${pct}%</div><div><h1>${R.mode==='m'?(ok?'You would pass.':'Not a pass yet.'):(right+' of '+done.length+' right')}</h1><p class="note">${right} of ${done.length} correct. The pass mark is 62%${R.mode==='m'?', which is 38 of 60':''}.</p></div></section>
+  ${R.mode==='m'?`<div class="sec"><h2>By section</h2></div><ul class="topics">${per.map(p=>`<li><button disabled><span class="tn"></span><span class="tt">${esc(p.name)}<small>${p.c} of ${p.n}</small></span><span class="bar"><i style="width:${p.c/p.n*100}%"></i></span></button></li>`).join('')}</ul>`:''}
+  <div class="sec"><h2>Questions to review</h2><span>${miss.length}</span></div>
+  ${miss.length?`<ul class="review">${miss.map(x=>`<li><b>${esc(x.q.q)}</b><br><span class="y">Your answer: ${esc(x.y??'none')}</span><br><span class="a">Correct: ${esc(x.q.a)}</span><div class="note">${esc(x.q.e)}</div></li>`).join('')}</ul>`:'<p class="empty">Nothing missed. Nice work.</p>'}
+  <div class="nav"><button class="btn" id="back">Back to home</button></div>`;
+  document.getElementById('back').onclick=home;
+  R=null;scrollTo(0,0);
+}
+
+homeBtn.onclick=()=>{if(R&&R.mode==='m')ask('Leave the exam?','Your progress on this mock exam will be lost.',[['Leave',home],['Stay',null,1]]);else home()};
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+Q.length?(home(),initPlay()):app.innerHTML='<p class="empty">Questions could not load.</p>';
+}
+</script>
+</body>
+</html>
