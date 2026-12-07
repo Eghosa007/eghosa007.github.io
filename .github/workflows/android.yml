@@ -11,10 +11,10 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: actions/setup-node@v4
-        with: { node-version: '20' }
+        with: { node-version: '22' }
       - name: Generate Android project with Bubblewrap
         run: |
-          npm i -g @bubblewrap/cli@1.24.1
+          npm i -g @bubblewrap/cli@1.28.1
           mkdir -p ~/.bubblewrap
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
           mkdir build && cp android/twa-manifest.json build/

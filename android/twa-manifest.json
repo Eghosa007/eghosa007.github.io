@@ -12,7 +12,7 @@
   "navigationDividerColor": "#FFFFFF",
   "navigationDividerColorDark": "#121417",
   "backgroundColor": "#FFFFFF",
-  "enableNotifications": false,
+  "enableNotifications": true,
   "startUrl": "/index.html",
   "iconUrl": "https://eghosa007.github.io/icons/icon-512.png",
   "maskableIconUrl": "https://eghosa007.github.io/icons/maskable-512.png",
@@ -30,6 +30,6 @@
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://eghosa007.github.io/",
-  "minSdkVersion": 21,
+  "minSdkVersion": 24,
   "fingerprints": []
 }
