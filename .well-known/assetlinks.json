@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.guardtestcoach.app",
+    "sha256_cert_fingerprints": [
+      "50:59:A0:6E:BE:28:A2:7C:EA:5C:49:D8:D8:23:A2:51:97:14:07:CF:0C:6E:21:14:EC:8B:19:07:11:0D:5C:37"
+    ]
+  }
+}]
