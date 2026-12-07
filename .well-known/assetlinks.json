@@ -1,10 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.guardtestcoach.app",
-    "sha256_cert_fingerprints": [
-      "50:59:A0:6E:BE:28:A2:7C:EA:5C:49:D8:D8:23:A2:51:97:14:07:CF:0C:6E:21:14:EC:8B:19:07:11:0D:5C:37"
-    ]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.guardtestcoach.app",
+      "sha256_cert_fingerprints": [
+        "AF:92:8D:FD:8D:50:F9:ED:61:35:AB:AE:D2:9C:66:83:04:25:30:CD:9E:90:B8:55:1F:EF:85:71:5E:C5:D5:40",
+        "50:59:A0:6E:BE:28:A2:7C:EA:5C:49:D8:D8:23:A2:51:97:14:07:CF:0C:6E:21:14:EC:8B:19:07:11:0D:5C:37"
+      ]
+    }
   }
-}]
+]
