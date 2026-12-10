@@ -84,6 +84,13 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .review .a{color:var(--ok);font-weight:600}
 .review .y{color:var(--red)}
 .empty{padding:24px;text-align:center;color:var(--soft)}
+.src{margin:28px 0 8px;padding:16px 18px;border:1px solid var(--line);border-radius:12px}
+.src h2{margin-bottom:6px}
+.src p{margin:6px 0;font-size:15px}
+.src ul{margin:8px 0 0;padding-left:20px;font-size:15px}
+.src li{margin:6px 0}
+.src a{color:var(--blue);overflow-wrap:anywhere}
+.disc{margin:0 0 4px;font-size:14px;color:var(--soft)}
 footer{margin:40px 0 24px;font-size:13px;color:var(--soft)}
 dialog{border:0;border-radius:14px;padding:22px;max-width:420px;background:var(--paper);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -111,6 +118,14 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('gtc')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('gtc',JSON.stringify(S))}catch(e){}};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const free=t=>S.unlocked||t<FREE;
+const SOURCES=[
+ ['Security guard test study guide (Government of Ontario)','https://www.ontario.ca/page/security-guard-study-guide'],
+ ['Security guard and private investigator testing (Government of Ontario)','https://www.ontario.ca/page/security-guard-and-private-investigator-testing'],
+ ['Security guard licence requirements (Government of Ontario)','https://www.ontario.ca/page/get-security-guard-or-private-investigator-licence'],
+ ['Private Security and Investigative Services Act, 2005','https://www.ontario.ca/laws/statute/05p34'],
+ ['Trespass to Property Act (Ontario)','https://www.ontario.ca/laws/statute/90t21'],
+ ['Criminal Code of Canada (Government of Canada)','https://laws-lois.justice.gc.ca/eng/acts/C-46/']
+];
 let R=null,tick=null;
 
 function topicStats(t){let n=0,c=0;Q.filter(q=>q.t===t).forEach(q=>{const s=S.stats[q.id];if(s){n++;c+=s.last?1:0}});return{n,c,total:Q.filter(q=>q.t===t).length}}
@@ -139,13 +154,20 @@ function home(){
   <section class="hero">
     <div><h1>Ontario security guard test practice</h1>
     <p>${Q.length} practice questions across all ${T.length} study guide sections. The real test is 60 questions in 75 minutes, and you need 62% to pass.</p>
+    <p class="disc">Independent study app. Not affiliated with the Government of Ontario. <a href="#sources">Sources</a></p>
     <div class="acts"><button class="btn" id="mock">Start 60-question mock exam</button><button class="btn ghost" id="rev">Review mistakes (${S.wrong.length})</button></div></div>
     <div class="gauge" aria-label="Readiness ${r.pct}%"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="80" cy="80" r="70" fill="none" stroke="${r.pct>=62?'var(--ok)':'var(--blue)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
     <div class="c"><span class="num">${r.pct}%</span><small>${r.seen?'correct · '+r.cover+'% seen':'answer a few to start'}</small></div></div>
   </section>
   <div class="sec"><h2>Practise by section</h2><span>${S.best!=null?'Best mock: '+S.best+'%':'No mock taken yet'}</span></div>
   <ul class="topics">${T.map((name,t)=>{const s=topicStats(t),p=s.n?Math.round(s.c/s.n*100):0;return `<li><button data-t="${t}"><span class="tn">${t+1}</span><span class="tt">${esc(name)}<small>${s.total} questions${s.n?' · '+p+'% right':''}</small></span>${free(t)?`<span class="bar" title="${p}%"><i style="width:${p}%"></i></span>`:'<span class="lock">Locked</span>'}</button></li>`}).join('')}</ul>
-  ${S.unlocked?'':`<div class="unlock"><p><b>Sections 1 to 3 and one mock exam are free.</b><br>Unlock everything for ${PRICE_TXT}, one time.</p><button class="btn" id="buy">Unlock all</button></div>`}`;
+  ${S.unlocked?'':`<div class="unlock"><p><b>Sections 1 to 3 and one mock exam are free.</b><br>Unlock everything for ${PRICE_TXT}, one time.</p><button class="btn" id="buy">Unlock all</button></div>`}
+  <section class="src" id="sources"><h2>Sources and disclaimer</h2>
+    <p><b>This app does not represent any government entity.</b> Guard Test Coach is an independent study tool. It is not affiliated with, endorsed by, or connected to the Government of Ontario, the Ministry of the Solicitor General, or any test provider, and it cannot issue licences or book tests.</p>
+    <p>The questions are written from these official government sources. Check them for the current rules before your test:</p>
+    <ul>${SOURCES.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>
+  </section>
+`;
   app.querySelector('#mock').onclick=()=>{if(!S.unlocked&&S.mocks>=1)return paywall();startMock()};
   app.querySelector('#rev').onclick=()=>{if(!S.wrong.length)return ask('No mistakes yet','Questions you get wrong will collect here so you can retry them.',[['OK']]);if(!S.unlocked)return paywall();startPractice(S.wrong.map(id=>Q[id]),'Your mistakes')};
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;if(!free(t))return paywall();startPractice(Q.filter(q=>q.t===t),T[t])});
